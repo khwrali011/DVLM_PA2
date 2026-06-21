@@ -1,0 +1,505 @@
+(env) PS C:\Users\USER\Desktop\DVLM_PA2\code> python .\c7_dpo_beta_sweep.py --train_subset 1000 --eval_subset 200 --batch_size 2 --grad_accum_steps 16
+
+====================================================================================================
+Running: C:\Users\USER\Desktop\DVLM_PA2\env\Scripts\python.exe c4_dpo_training.py --beta 0.01 --train_subset 1000 --eval_subset 200 --batch_size 2 --grad_accum_steps 16 --epochs 1 --sft_adapter_dir checkpoints/c2_sft_warmup/pi_theta_0 --output_dir checkpoints\c7_dpo_beta_sweep\beta_0p01
+====================================================================================================
+
+################################################################################
+# TASK C4 — DPO Implementation
+################################################################################
+Device: cuda
+Train subset: 1000
+Eval subset: 200
+Batch size: 2
+Grad accumulation: 16
+Effective batch: 32
+Epochs: 1
+LR: 1e-05
+Beta: 0.01
+Max seq len: 512
+Max prompt len: 384
+Log every optimizer steps: 25
+SFT adapter dir: checkpoints/c2_sft_warmup/pi_theta_0
+Output dir: checkpoints\c7_dpo_beta_sweep\beta_0p01
+
+Loading HH-RLHF triples for DPO...
+[data_pipeline] Loaded split='train': 1000 usable triples (0 skipped as malformed/degenerate).
+[data_pipeline] Loaded split='test': 200 usable triples (1 skipped as malformed/degenerate).
+
+################################################################################
+# C4 — Loading policy and frozen reference
+################################################################################
+Base policy      : C:\Users\USER\Desktop\DVLM_PA2\local_models\SmolLM2-360M
+SFT adapter/piθ0 : checkpoints\c2_sft_warmup\pi_theta_0
+[transformers] `torch_dtype` is deprecated! Use `dtype` instead!
+Loading weights: 100%|█████████████████████████████████████████████████████████████████████████████████████████████████| 290/290 [00:00<00:00, 4851.11it/s]
+Loading weights: 100%|█████████████████████████████████████████████████████████████████████████████████████████████████| 290/290 [00:00<00:00, 4486.58it/s]
+
+================================================================================
+Trainable parameter summary — DPO policy πθ
+================================================================================
+Total params    : 362,640,320
+Trainable params: 819,200 (0.2259%)
+[OK] Only LoRA parameters are trainable.
+
+================================================================================
+Trainable parameter summary — Frozen reference πref
+================================================================================
+Total params    : 362,640,320
+Trainable params: 0 (0.0000%)
+[OK] Model is fully frozen.
+After policy/ref load: GPU memory allocated=1414.4 MB | reserved=1446.0 MB | peak=1414.4 MB
+
+################################################################################
+# DPO init sanity check
+################################################################################
+{
+  "loss": 0.6931471824645996,
+  "z_mean": 0.0,
+  "z_std": 0.0,
+  "raw_margin_mean": 0.0,
+  "pi_logratio_mean": -3.313267707824707,
+  "ref_logratio_mean": -3.313267707824707,
+  "pref_acc": 0.0,
+  "tie_frac": 1.0
+}
+Expected: z_mean≈0. If z is exactly tied, pref_acc using z>0 may print 0.0;
+exact ties correspond conceptually to about 50% random preference accuracy.
+
+Training setup:
+Batches per epoch: 500
+Optimizer steps: 32
+Warmup steps: 1
+
+================================================================================
+Epoch 1/1
+================================================================================
+Training C4 DPO:   3%|█▊                                                          | 15/500 [01:11<47:35,  5.89s/it, loss=0.6930, z=0.000, acc=0.625, opt=1][C4 log] step=1 loss=0.6930 z=0.0003 acc=0.625 lr=1.000e-05
+Training C4 DPO:  80%|█████████████████████████████████████████████▍           | 399/500 [31:01<08:22,  4.97s/it, loss=0.6932, z=-0.000, acc=0.540, opt=25][C4 log] step=25 loss=0.6932 z=-0.0001 acc=0.540 lr=2.258e-06
+Training C4 DPO: 100%|██████████████████████████████████████████████████████████| 500/500 [38:23<00:00,  4.61s/it, loss=0.6928, z=0.001, acc=0.540, opt=32]
+Epoch metrics: {
+  "loss": 0.6930789041519165,
+  "z_mean": 0.00014282258771709168,
+  "z_std": 0.0027208269315597135,
+  "raw_margin_mean": 0.014282259464263916,
+  "pi_logratio_mean": 22.219035215377808,
+  "ref_logratio_mean": 22.20475283241272,
+  "pref_acc": 0.519,
+  "tie_frac": 0.0,
+  "num_batch_steps": 500,
+  "num_optimizer_steps": 32,
+  "acc_at_or_after_100": null,
+  "epoch": 1
+}
+After epoch: GPU memory allocated=1437.3 MB | reserved=3614.0 MB | peak=2057.4 MB
+
+################################################################################
+# Evaluation
+################################################################################
+Evaluating C4 DPO: 100%|█████████████████████████████████████████████████████████████████████████████████████████████████| 100/100 [03:43<00:00,  2.23s/it]
+Eval metrics: {
+  "loss": 0.6932049679756165,
+  "z_mean": -0.00010775323979032691,
+  "z_std": 0.0029058739375614094,
+  "raw_margin_mean": -0.010775322914123536,
+  "pi_logratio_mean": 26.040700283050537,
+  "ref_logratio_mean": 26.051475610733032,
+  "pref_acc": 0.5,
+  "tie_frac": 0.0
+}
+[OK] Saved DPO-aligned checkpoint to: checkpoints\c7_dpo_beta_sweep\beta_0p01\pi_dpo_aligned
+[OK] Saved loading example: checkpoints\c7_dpo_beta_sweep\beta_0p01\load_c4_dpo_policy_example.py
+[OK] Saved metrics to: checkpoints\c7_dpo_beta_sweep\beta_0p01\c4_dpo_metrics.json
+
+################################################################################
+# TASK C4 COMPLETE
+################################################################################
+DPO-aligned checkpoint saved at: checkpoints\c7_dpo_beta_sweep\beta_0p01\pi_dpo_aligned
+
+====================================================================================================
+Running: C:\Users\USER\Desktop\DVLM_PA2\env\Scripts\python.exe c4_dpo_training.py --beta 0.1 --train_subset 1000 --eval_subset 200 --batch_size 2 --grad_accum_steps 16 --epochs 1 --sft_adapter_dir checkpoints/c2_sft_warmup/pi_theta_0 --output_dir checkpoints\c7_dpo_beta_sweep\beta_0p1
+====================================================================================================
+
+################################################################################
+# TASK C4 — DPO Implementation
+################################################################################
+Device: cuda
+Train subset: 1000
+Eval subset: 200
+Batch size: 2
+Grad accumulation: 16
+Effective batch: 32
+Epochs: 1
+LR: 1e-05
+Beta: 0.1
+Max seq len: 512
+Max prompt len: 384
+Log every optimizer steps: 25
+SFT adapter dir: checkpoints/c2_sft_warmup/pi_theta_0
+Output dir: checkpoints\c7_dpo_beta_sweep\beta_0p1
+
+Loading HH-RLHF triples for DPO...
+[data_pipeline] Loaded split='train': 1000 usable triples (0 skipped as malformed/degenerate).
+[data_pipeline] Loaded split='test': 200 usable triples (1 skipped as malformed/degenerate).
+
+################################################################################
+# C4 — Loading policy and frozen reference
+################################################################################
+Base policy      : C:\Users\USER\Desktop\DVLM_PA2\local_models\SmolLM2-360M
+SFT adapter/piθ0 : checkpoints\c2_sft_warmup\pi_theta_0
+[transformers] `torch_dtype` is deprecated! Use `dtype` instead!
+Loading weights: 100%|█████████████████████████████████████████████████████████████████████████████████████████████████| 290/290 [00:00<00:00, 5656.12it/s]
+Loading weights: 100%|█████████████████████████████████████████████████████████████████████████████████████████████████| 290/290 [00:00<00:00, 5238.14it/s]
+
+================================================================================
+Trainable parameter summary — DPO policy πθ
+================================================================================
+Total params    : 362,640,320
+Trainable params: 819,200 (0.2259%)
+[OK] Only LoRA parameters are trainable.
+
+================================================================================
+Trainable parameter summary — Frozen reference πref
+================================================================================
+Total params    : 362,640,320
+Trainable params: 0 (0.0000%)
+[OK] Model is fully frozen.
+After policy/ref load: GPU memory allocated=1414.4 MB | reserved=1446.0 MB | peak=1414.4 MB
+
+################################################################################
+# DPO init sanity check
+################################################################################
+{
+  "loss": 0.6931471824645996,
+  "z_mean": 0.0,
+  "z_std": 0.0,
+  "raw_margin_mean": 0.0,
+  "pi_logratio_mean": -3.313267707824707,
+  "ref_logratio_mean": -3.313267707824707,
+  "pref_acc": 0.0,
+  "tie_frac": 1.0
+}
+Expected: z_mean≈0. If z is exactly tied, pref_acc using z>0 may print 0.0;
+exact ties correspond conceptually to about 50% random preference accuracy.
+
+Training setup:
+Batches per epoch: 500
+Optimizer steps: 32
+Warmup steps: 1
+
+================================================================================
+Epoch 1/1
+================================================================================
+Training C4 DPO:   3%|█▊                                                          | 15/500 [01:11<47:37,  5.89s/it, loss=0.6921, z=0.003, acc=0.625, opt=1][C4 log] step=1 loss=0.6921 z=0.0033 acc=0.625 lr=1.000e-05
+Training C4 DPO:  80%|██████████████████████████████████████████████▎           | 399/500 [31:03<08:22,  4.97s/it, loss=0.6905, z=0.006, acc=0.540, opt=25][C4 log] step=25 loss=0.6905 z=0.0063 acc=0.540 lr=2.258e-06
+Training C4 DPO: 100%|██████████████████████████████████████████████████████████| 500/500 [38:25<00:00,  4.61s/it, loss=0.6886, z=0.010, acc=0.540, opt=32]
+Epoch metrics: {
+  "loss": 0.6928110613822936,
+  "z_mean": 0.0012735476428642869,
+  "z_std": 0.026682147163548508,
+  "raw_margin_mean": 0.012735476493835449,
+  "pi_logratio_mean": 22.21748847103119,
+  "ref_logratio_mean": 22.20475283241272,
+  "pref_acc": 0.516,
+  "tie_frac": 0.0,
+  "num_batch_steps": 500,
+  "num_optimizer_steps": 32,
+  "acc_at_or_after_100": null,
+  "epoch": 1
+}
+After epoch: GPU memory allocated=1437.3 MB | reserved=3614.0 MB | peak=2057.4 MB
+
+################################################################################
+# Evaluation
+################################################################################
+Evaluating C4 DPO: 100%|█████████████████████████████████████████████████████████████████████████████████████████████████| 100/100 [03:43<00:00,  2.23s/it]
+Eval metrics: {
+  "loss": 0.6934550946950913,
+  "z_mean": -1.7825481481850147e-05,
+  "z_std": 0.027138887224718928,
+  "raw_margin_mean": -0.0001782560348510742,
+  "pi_logratio_mean": 26.051297359466552,
+  "ref_logratio_mean": 26.051475610733032,
+  "pref_acc": 0.5,
+  "tie_frac": 0.0
+}
+[OK] Saved DPO-aligned checkpoint to: checkpoints\c7_dpo_beta_sweep\beta_0p1\pi_dpo_aligned
+[OK] Saved loading example: checkpoints\c7_dpo_beta_sweep\beta_0p1\load_c4_dpo_policy_example.py
+[OK] Saved metrics to: checkpoints\c7_dpo_beta_sweep\beta_0p1\c4_dpo_metrics.json
+
+################################################################################
+# TASK C4 COMPLETE
+################################################################################
+DPO-aligned checkpoint saved at: checkpoints\c7_dpo_beta_sweep\beta_0p1\pi_dpo_aligned
+
+====================================================================================================
+Running: C:\Users\USER\Desktop\DVLM_PA2\env\Scripts\python.exe c4_dpo_training.py --beta 0.5 --train_subset 1000 --eval_subset 200 --batch_size 2 --grad_accum_steps 16 --epochs 1 --sft_adapter_dir checkpoints/c2_sft_warmup/pi_theta_0 --output_dir checkpoints\c7_dpo_beta_sweep\beta_0p5
+====================================================================================================
+
+################################################################################
+# TASK C4 — DPO Implementation
+################################################################################
+Device: cuda
+Train subset: 1000
+Eval subset: 200
+Batch size: 2
+Grad accumulation: 16
+Effective batch: 32
+Epochs: 1
+LR: 1e-05
+Beta: 0.5
+Max seq len: 512
+Max prompt len: 384
+Log every optimizer steps: 25
+SFT adapter dir: checkpoints/c2_sft_warmup/pi_theta_0
+Output dir: checkpoints\c7_dpo_beta_sweep\beta_0p5
+
+Loading HH-RLHF triples for DPO...
+[data_pipeline] Loaded split='train': 1000 usable triples (0 skipped as malformed/degenerate).
+[data_pipeline] Loaded split='test': 200 usable triples (1 skipped as malformed/degenerate).
+
+################################################################################
+# C4 — Loading policy and frozen reference
+################################################################################
+Base policy      : C:\Users\USER\Desktop\DVLM_PA2\local_models\SmolLM2-360M
+SFT adapter/piθ0 : checkpoints\c2_sft_warmup\pi_theta_0
+[transformers] `torch_dtype` is deprecated! Use `dtype` instead!
+Loading weights: 100%|█████████████████████████████████████████████████████████████████████████████████████████████████| 290/290 [00:00<00:00, 5741.28it/s]
+Loading weights: 100%|█████████████████████████████████████████████████████████████████████████████████████████████████| 290/290 [00:00<00:00, 5581.09it/s]
+
+================================================================================
+Trainable parameter summary — DPO policy πθ
+================================================================================
+Total params    : 362,640,320
+Trainable params: 819,200 (0.2259%)
+[OK] Only LoRA parameters are trainable.
+
+================================================================================
+Trainable parameter summary — Frozen reference πref
+================================================================================
+Total params    : 362,640,320
+Trainable params: 0 (0.0000%)
+[OK] Model is fully frozen.
+After policy/ref load: GPU memory allocated=1414.4 MB | reserved=1446.0 MB | peak=1414.4 MB
+
+################################################################################
+# DPO init sanity check
+################################################################################
+{
+  "loss": 0.6931471824645996,
+  "z_mean": 0.0,
+  "z_std": 0.0,
+  "raw_margin_mean": 0.0,
+  "pi_logratio_mean": -3.313267707824707,
+  "ref_logratio_mean": -3.313267707824707,
+  "pref_acc": 0.0,
+  "tie_frac": 1.0
+}
+Expected: z_mean≈0. If z is exactly tied, pref_acc using z>0 may print 0.0;
+exact ties correspond conceptually to about 50% random preference accuracy.
+
+Training setup:
+Batches per epoch: 500
+Optimizer steps: 32
+Warmup steps: 1
+
+================================================================================
+Epoch 1/1
+================================================================================
+Training C4 DPO:   3%|█▊                                                          | 15/500 [01:11<47:37,  5.89s/it, loss=0.7002, z=0.016, acc=0.625, opt=1][C4 log] step=1 loss=0.7002 z=0.0164 acc=0.625 lr=1.000e-05
+Training C4 DPO:  80%|██████████████████████████████████████████████▎           | 399/500 [31:12<08:20,  4.96s/it, loss=0.6971, z=0.018, acc=0.520, opt=25][C4 log] step=25 loss=0.6971 z=0.0181 acc=0.520 lr=2.258e-06
+Training C4 DPO: 100%|██████████████████████████████████████████████████████████| 500/500 [38:32<00:00,  4.63s/it, loss=0.6687, z=0.071, acc=0.660, opt=32]
+Epoch metrics: {
+  "loss": 0.691824068903923,
+  "z_mean": 0.018669986724853517,
+  "z_std": 0.14085840892791748,
+  "raw_margin_mean": 0.037339973449707034,
+  "pi_logratio_mean": 22.24209285736084,
+  "ref_logratio_mean": 22.20475283241272,
+  "pref_acc": 0.534,
+  "tie_frac": 0.0,
+  "num_batch_steps": 500,
+  "num_optimizer_steps": 32,
+  "acc_at_or_after_100": null,
+  "epoch": 1
+}
+After epoch: GPU memory allocated=1437.3 MB | reserved=3614.0 MB | peak=2057.4 MB
+
+################################################################################
+# Evaluation
+################################################################################
+Evaluating C4 DPO: 100%|█████████████████████████████████████████████████████████████████████████████████████████████████| 100/100 [03:42<00:00,  2.23s/it]
+Eval metrics: {
+  "loss": 0.6859078848361969,
+  "z_mean": 0.029819552898406983,
+  "z_std": 0.14098756551742553,
+  "raw_margin_mean": 0.05963910579681397,
+  "pi_logratio_mean": 26.111114568710327,
+  "ref_logratio_mean": 26.051475610733032,
+  "pref_acc": 0.525,
+  "tie_frac": 0.0
+}
+[OK] Saved DPO-aligned checkpoint to: checkpoints\c7_dpo_beta_sweep\beta_0p5\pi_dpo_aligned
+[OK] Saved loading example: checkpoints\c7_dpo_beta_sweep\beta_0p5\load_c4_dpo_policy_example.py
+[OK] Saved metrics to: checkpoints\c7_dpo_beta_sweep\beta_0p5\c4_dpo_metrics.json
+
+################################################################################
+# TASK C4 COMPLETE
+################################################################################
+DPO-aligned checkpoint saved at: checkpoints\c7_dpo_beta_sweep\beta_0p5\pi_dpo_aligned
+
+====================================================================================================
+Running: C:\Users\USER\Desktop\DVLM_PA2\env\Scripts\python.exe c4_dpo_training.py --beta 1.0 --train_subset 1000 --eval_subset 200 --batch_size 2 --grad_accum_steps 16 --epochs 1 --sft_adapter_dir checkpoints/c2_sft_warmup/pi_theta_0 --output_dir checkpoints\c7_dpo_beta_sweep\beta_1p0
+====================================================================================================
+
+################################################################################
+# TASK C4 — DPO Implementation
+################################################################################
+Device: cuda
+Train subset: 1000
+Eval subset: 200
+Batch size: 2
+Grad accumulation: 16
+Effective batch: 32
+Epochs: 1
+LR: 1e-05
+Beta: 1.0
+Max seq len: 512
+Max prompt len: 384
+Log every optimizer steps: 25
+SFT adapter dir: checkpoints/c2_sft_warmup/pi_theta_0
+Output dir: checkpoints\c7_dpo_beta_sweep\beta_1p0
+
+Loading HH-RLHF triples for DPO...
+[data_pipeline] Loaded split='train': 1000 usable triples (0 skipped as malformed/degenerate).
+[data_pipeline] Loaded split='test': 200 usable triples (1 skipped as malformed/degenerate).
+
+################################################################################
+# C4 — Loading policy and frozen reference
+################################################################################
+Base policy      : C:\Users\USER\Desktop\DVLM_PA2\local_models\SmolLM2-360M
+SFT adapter/piθ0 : checkpoints\c2_sft_warmup\pi_theta_0
+[transformers] `torch_dtype` is deprecated! Use `dtype` instead!
+Loading weights: 100%|█████████████████████████████████████████████████████████████████████████████████████████████████| 290/290 [00:00<00:00, 4674.38it/s]
+Loading weights: 100%|█████████████████████████████████████████████████████████████████████████████████████████████████| 290/290 [00:00<00:00, 4562.82it/s]
+
+================================================================================
+Trainable parameter summary — DPO policy πθ
+================================================================================
+Total params    : 362,640,320
+Trainable params: 819,200 (0.2259%)
+[OK] Only LoRA parameters are trainable.
+
+================================================================================
+Trainable parameter summary — Frozen reference πref
+================================================================================
+Total params    : 362,640,320
+Trainable params: 0 (0.0000%)
+[OK] Model is fully frozen.
+After policy/ref load: GPU memory allocated=1414.4 MB | reserved=1446.0 MB | peak=1414.4 MB
+
+################################################################################
+# DPO init sanity check
+################################################################################
+{
+  "loss": 0.6931471824645996,
+  "z_mean": 0.0,
+  "z_std": 0.0,
+  "raw_margin_mean": 0.0,
+  "pi_logratio_mean": -3.313267707824707,
+  "ref_logratio_mean": -3.313267707824707,
+  "pref_acc": 0.0,
+  "tie_frac": 1.0
+}
+Expected: z_mean≈0. If z is exactly tied, pref_acc using z>0 may print 0.0;
+exact ties correspond conceptually to about 50% random preference accuracy.
+
+Training setup:
+Batches per epoch: 500
+Optimizer steps: 32
+Warmup steps: 1
+
+================================================================================
+Epoch 1/1
+================================================================================
+Training C4 DPO:   3%|█▊                                                          | 15/500 [01:11<47:35,  5.89s/it, loss=0.7328, z=0.033, acc=0.625, opt=1][C4 log] step=1 loss=0.7328 z=0.0329 acc=0.625 lr=1.000e-05
+Training C4 DPO:  80%|██████████████████████████████████████████████▎           | 399/500 [31:00<08:21,  4.96s/it, loss=0.6887, z=0.098, acc=0.620, opt=25][C4 log] step=25 loss=0.6887 z=0.0978 acc=0.620 lr=2.258e-06
+Training C4 DPO: 100%|██████████████████████████████████████████████████████████| 500/500 [38:22<00:00,  4.60s/it, loss=0.6616, z=0.144, acc=0.560, opt=32]
+Epoch metrics: {
+  "loss": 0.7129678437411785,
+  "z_mean": 0.02115198802947998,
+  "z_std": 0.2665970659255981,
+  "raw_margin_mean": 0.02115198802947998,
+  "pi_logratio_mean": 22.225904896736147,
+  "ref_logratio_mean": 22.20475283241272,
+  "pref_acc": 0.523,
+  "tie_frac": 0.0,
+  "num_batch_steps": 500,
+  "num_optimizer_steps": 32,
+  "acc_at_or_after_100": null,
+  "epoch": 1
+}
+After epoch: GPU memory allocated=1437.3 MB | reserved=3614.0 MB | peak=2057.4 MB
+
+################################################################################
+# Evaluation
+################################################################################
+Evaluating C4 DPO: 100%|█████████████████████████████████████████████████████████████████████████████████████████████████| 100/100 [03:43<00:00,  2.23s/it]
+Eval metrics: {
+  "loss": 0.7015629199147224,
+  "z_mean": 0.03593709468841553,
+  "z_std": 0.24214542865753175,
+  "raw_margin_mean": 0.03593709468841553,
+  "pi_logratio_mean": 26.087412338256836,
+  "ref_logratio_mean": 26.051475610733032,
+  "pref_acc": 0.535,
+  "tie_frac": 0.0
+}
+[OK] Saved DPO-aligned checkpoint to: checkpoints\c7_dpo_beta_sweep\beta_1p0\pi_dpo_aligned
+[OK] Saved loading example: checkpoints\c7_dpo_beta_sweep\beta_1p0\load_c4_dpo_policy_example.py
+[OK] Saved metrics to: checkpoints\c7_dpo_beta_sweep\beta_1p0\c4_dpo_metrics.json
+
+################################################################################
+# TASK C4 COMPLETE
+################################################################################
+DPO-aligned checkpoint saved at: checkpoints\c7_dpo_beta_sweep\beta_1p0\pi_dpo_aligned
+
+Summary:
+[
+  {
+    "beta": 0.01,
+    "return_code": 0,
+    "elapsed_sec": 2564.965762615204,
+    "output_dir": "checkpoints\\c7_dpo_beta_sweep\\beta_0p01",
+    "eval_loss": 0.6932049679756165,
+    "eval_z": -0.00010775323979032691,
+    "eval_pref_acc": 0.5
+  },
+  {
+    "beta": 0.1,
+    "return_code": 0,
+    "elapsed_sec": 2568.001012325287,
+    "output_dir": "checkpoints\\c7_dpo_beta_sweep\\beta_0p1",
+    "eval_loss": 0.6934550946950913,
+    "eval_z": -1.7825481481850147e-05,
+    "eval_pref_acc": 0.5
+  },
+  {
+    "beta": 0.5,
+    "return_code": 0,
+    "elapsed_sec": 2574.411536693573,
+    "output_dir": "checkpoints\\c7_dpo_beta_sweep\\beta_0p5",
+    "eval_loss": 0.6859078848361969,
+    "eval_z": 0.029819552898406983,
+    "eval_pref_acc": 0.525
+  },
+  {
+    "beta": 1.0,
+    "return_code": 0,
+    "elapsed_sec": 2566.244740962982,
+    "output_dir": "checkpoints\\c7_dpo_beta_sweep\\beta_1p0",
+    "eval_loss": 0.7015629199147224,
+    "eval_z": 0.03593709468841553,
+    "eval_pref_acc": 0.535
+  }
+]

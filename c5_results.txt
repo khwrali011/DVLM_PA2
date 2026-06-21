@@ -1,0 +1,43 @@
+(env) PS C:\Users\USER\Desktop\DVLM_PA2\code> python .\c5_c6_grpo_rlvr.py c5 --steps 75 --train_subset 8000 --batch_size 1 --K 2 --max_new_tokens 64 --grad_accum_steps 4 --sft_adapter_dir checkpoints/c2_sft_warmup/pi_theta_0 --rm_adapter_dir checkpoints/c1_reward_model --output_dir checkpoints/c5_grpo_hh
+
+################################################################################
+# Running C5 — critic-free online method
+################################################################################
+{
+  "task": "c5",
+  "sft_adapter_dir": "checkpoints/c2_sft_warmup/pi_theta_0",
+  "train_subset": 8000,
+  "batch_size": 1,
+  "K": 2,
+  "steps": 75,
+  "grad_accum_steps": 4,
+  "lr": 5e-06,
+  "beta_kl": 0.02,
+  "temperature": 0.8,
+  "max_new_tokens": 64,
+  "log_every": 25,
+  "seed": 42,
+  "output_dir": "checkpoints/c5_grpo_hh",
+  "rm_adapter_dir": "checkpoints/c1_reward_model",
+  "rm_device": "cuda",
+  "rm_max_len": 512
+}
+[transformers] `torch_dtype` is deprecated! Use `dtype` instead!
+Loading weights: 100%|█████████████████████████████████████████████████████████████████████████████████████████████████| 290/290 [00:00<00:00, 6005.06it/s]
+Loading weights: 100%|█████████████████████████████████████████████████████████████████████████████████████████████████| 290/290 [00:00<00:00, 5918.57it/s]
+Loading weights: 100%|███████████████████████████████████████████████████████████████████████████████████████████████████| 146/146 [00:01<00:00, 91.99it/s]
+[transformers] LlamaForSequenceClassification LOAD REPORT from: C:\Users\USER\Desktop\DVLM_PA2\local_models\Llama-3.2-1B-Instruct
+Key          | Status  |
+-------------+---------+-
+score.weight | MISSING |
+
+Notes:
+- MISSING:      those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
+After C5 model load: GPU allocated=2398.2 MB | reserved=2474.0 MB | peak=2423.7 MB
+[data_pipeline] Loaded split='train': 8000 usable triples (5 skipped as malformed/degenerate).
+C5 GRPO:   0%|                                                                                                                      | 0/75 [00:00<?, ?it/s][C5] step=1 loss=0.0000 rew=0.551 kl=0.0000 deg_frac_recent=1.000
+C5 GRPO:  32%|██████████████████████████████████▉                                                                          | 24/75 [05:10<08:38, 10.17s/it][C5] step=25 loss=-18.4636 rew=-1.057 kl=0.0015 deg_frac_recent=0.040
+C5 GRPO:  65%|███████████████████████████████████████████████████████████████████████▏                                     | 49/75 [08:48<02:40,  6.18s/it][C5] step=50 loss=-11.5522 rew=1.221 kl=-0.0049 deg_frac_recent=0.000
+C5 GRPO:  99%|███████████████████████████████████████████████████████████████████████████████████████████████████████████▌ | 74/75 [13:01<00:18, 18.26s/it][C5] step=75 loss=10.7939 rew=1.447 kl=0.0022 deg_frac_recent=0.000
+C5 GRPO: 100%|█████████████████████████████████████████████████████████████████████████████████████████████████████████████| 75/75 [13:13<00:00, 10.58s/it]
+[OK] Saved checkpoint: checkpoints\c5_grpo_hh\pi_grpo_hh

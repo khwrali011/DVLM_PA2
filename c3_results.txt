@@ -1,0 +1,33 @@
+(env) PS C:\Users\USER\Desktop\DVLM_PA2\code> python .\c3_ppo_lightweight.py --steps 40 --batch_size 1 --max_new_tokens 64 --output_dir checkpoints/c3_ppo_lightweight
+
+################################################################################
+# PPO sanity checks
+################################################################################
+[OK] GAE unit test, ratio test, and clipping test passed.
+[transformers] `torch_dtype` is deprecated! Use `dtype` instead!
+Loading weights: 100%|█████████████████████████████████████████████████████████████████████████████████████████████████| 290/290 [00:00<00:00, 4734.36it/s]
+Loading weights: 100%|█████████████████████████████████████████████████████████████████████████████████████████████████| 290/290 [00:00<00:00, 5686.13it/s]
+Loading weights: 100%|███████████████████████████████████████████████████████████████████████████████████████████████████| 146/146 [00:01<00:00, 91.54it/s]
+[transformers] LlamaForSequenceClassification LOAD REPORT from: C:\Users\USER\Desktop\DVLM_PA2\local_models\Llama-3.2-1B-Instruct
+Key          | Status  |
+-------------+---------+-
+score.weight | MISSING |
+
+Notes:
+- MISSING:      those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
+Loading weights: 100%|██████████████████████████████████████████████████████████████████████████████████████████████████| 146/146 [00:00<00:00, 275.09it/s]
+[transformers] LlamaForSequenceClassification LOAD REPORT from: C:\Users\USER\Desktop\DVLM_PA2\local_models\Llama-3.2-1B-Instruct
+Key          | Status  |
+-------------+---------+-
+score.weight | MISSING |
+
+Notes:
+- MISSING:      those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
+[data_pipeline] Loaded split='train': 2000 usable triples (0 skipped as malformed/degenerate).
+C3 PPO:   0%|                                                                                                                       | 0/40 [00:00<?, ?it/s][C3] step=1 reward=0.934 ratio=1.000 kl=0.0000 vloss=0.554
+C3 PPO:  22%|████████████████████████▉                                                                                      | 9/40 [00:36<02:08,  4.16s/it][C3] step=10 reward=-0.132 ratio=1.000 kl=-0.0021 vloss=1.178
+C3 PPO:  48%|████████████████████████████████████████████████████▎                                                         | 19/40 [01:37<02:05,  5.96s/it][C3] step=20 reward=-1.336 ratio=1.000 kl=-0.0347 vloss=0.508
+C3 PPO:  72%|███████████████████████████████████████████████████████████████████████████████▊                              | 29/40 [02:32<01:13,  6.67s/it][C3] step=30 reward=1.148 ratio=1.000 kl=-0.0054 vloss=2.574
+C3 PPO:  98%|███████████████████████████████████████████████████████████████████████████████████████████████████████████▎  | 39/40 [03:32<00:05,  5.63s/it][C3] step=40 reward=-0.160 ratio=1.000 kl=0.0002 vloss=0.216
+C3 PPO: 100%|██████████████████████████████████████████████████████████████████████████████████████████████████████████████| 40/40 [03:43<00:00,  5.60s/it]
+[OK] Saved C3 PPO checkpoint to checkpoints\c3_ppo_lightweight\pi_ppo_lightweight

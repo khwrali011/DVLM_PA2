@@ -1,0 +1,48 @@
+(env) PS C:\Users\USER\Desktop\DVLM_PA2\code> python .\c5_c6_grpo_rlvr.py c6 --steps 125 --train_subset 8000 --batch_size 1 --K 2 --max_new_tokens 64 --grad_accum_steps 4 --sft_adapter_dir checkpoints/c2_sft_warmup/pi_theta_0 --output_dir checkpoints/c6_rlvr_gsm8k
+
+################################################################################
+# Running C6 — critic-free online method
+################################################################################
+{
+  "task": "c6",
+  "sft_adapter_dir": "checkpoints/c2_sft_warmup/pi_theta_0",
+  "train_subset": 8000,
+  "batch_size": 1,
+  "K": 2,
+  "steps": 125,
+  "grad_accum_steps": 4,
+  "lr": 5e-06,
+  "beta_kl": 0.02,
+  "temperature": 0.8,
+  "max_new_tokens": 64,
+  "log_every": 25,
+  "seed": 42,
+  "output_dir": "checkpoints/c6_rlvr_gsm8k"
+}
+README.md: 100%|██████████████████████████████████████████████████████████████████████████████████████████████████████| 7.93k/7.93k [00:00<00:00, 1.87MB/s]
+C:\Users\USER\Desktop\DVLM_PA2\env\Lib\site-packages\huggingface_hub\file_download.py:137: UserWarning: `huggingface_hub` cache-system uses symlinks by default to efficiently store duplicated files but your machine does not support them in C:\Users\USER\.cache\huggingface\hub\datasets--openai--gsm8k. Caching files will still work but in a degraded version that might require more space on your disk. This warning can be disabled by setting the `HF_HUB_DISABLE_SYMLINKS_WARNING` environment variable. For more details, see https://huggingface.co/docs/huggingface_hub/how-to-cache#limitations.
+To support symlinks on Windows, you either need to activate Developer Mode or to run Python as an administrator. In order to activate developer mode, see this article: https://docs.microsoft.com/en-us/windows/apps/get-started/enable-your-device-for-development
+  warnings.warn(message)
+main/train-00000-of-00001.parquet: 100%|███████████████████████████████████████████████████████████████████████████████| 2.31M/2.31M [00:04<00:00, 499kB/s]
+main/test-00000-of-00001.parquet: 100%|██████████████████████████████████████████████████████████████████████████████████| 419k/419k [00:02<00:00, 168kB/s]
+Generating train split: 100%|███████████████████████████████████████████████████████████████████████████████| 7473/7473 [00:00<00:00, 122167.05 examples/s]
+Generating test split: 100%|████████████████████████████████████████████████████████████████████████████████| 1319/1319 [00:00<00:00, 114192.56 examples/s]
+
+################################################################################
+# C6 answer extractor test
+################################################################################
+20 gold samples correct : 20/20
+20 wrong samples rejected: 20/20
+[transformers] `torch_dtype` is deprecated! Use `dtype` instead!
+Loading weights: 100%|█████████████████████████████████████████████████████████████████████████████████████████████████| 290/290 [00:00<00:00, 5800.45it/s]
+Loading weights: 100%|█████████████████████████████████████████████████████████████████████████████████████████████████| 290/290 [00:00<00:00, 5857.18it/s]
+After C6 model load: GPU allocated=1414.4 MB | reserved=1446.0 MB | peak=1414.4 MB
+C6 RLVR:   0%|                                                                                                                     | 0/125 [00:00<?, ?it/s][C6] step=1 pass@1_recent=0.000 len=17.5 kl=0.0000 deg_recent=1.000
+C6 RLVR:  19%|████████████████████▋                                                                                       | 24/125 [01:42<06:21,  3.77s/it][C6] step=25 pass@1_recent=0.000 len=39.5 kl=0.0069 deg_recent=1.000
+C6 RLVR:  39%|██████████████████████████████████████████▎                                                                 | 49/125 [03:50<06:53,  5.44s/it][C6] step=50 pass@1_recent=0.000 len=9.0 kl=-0.0041 deg_recent=0.960
+C6 RLVR:  59%|███████████████████████████████████████████████████████████████▉                                            | 74/125 [05:43<03:39,  4.29s/it][C6] step=75 pass@1_recent=0.000 len=13.5 kl=-0.0040 deg_recent=1.000
+C6 RLVR:  79%|█████████████████████████████████████████████████████████████████████████████████████▌                      | 99/125 [07:47<02:03,  4.76s/it][C6] step=100 pass@1_recent=0.000 len=29.5 kl=0.0098 deg_recent=1.000
+C6 RLVR:  99%|██████████████████████████████████████████████████████████████████████████████████████████████████████████▏| 124/125 [09:38<00:04,  4.35s/it][C6] step=125 pass@1_recent=0.000 len=38.0 kl=0.0122 deg_recent=1.000
+C6 RLVR: 100%|███████████████████████████████████████████████████████████████████████████████████████████████████████████| 125/125 [09:45<00:00,  4.68s/it]
+[OK] Saved checkpoint: checkpoints\c6_rlvr_gsm8k\pi_rlvr_gsm8k
+(env) PS C:\Users\USER\Desktop\DVLM_PA2\code>

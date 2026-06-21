@@ -1,0 +1,85 @@
+(env) PS C:\Users\USER\Desktop\DVLM_PA2\code> python .\c1_train_reward_model.py --train_subset 6000 --eval_subset 500 --batch_size 1 --grad_accum_steps 16 --epochs 1 --output_dir checkpoints/c1_reward_model
+
+################################################################################
+# TASK C1 — Reward Model Training
+################################################################################
+Device: cuda
+Train subset: 6000
+Eval subset: 500
+Batch size: 1
+Grad accumulation: 16
+Max seq len: 512
+Margin: 1.0
+lambda_reg: 0.001
+Output dir: checkpoints\c1_reward_model
+
+Loading HH-RLHF triples...
+[data_pipeline] Loaded split='train': 6000 usable triples (1 skipped as malformed/degenerate).
+[data_pipeline] Loaded split='test': 500 usable triples (1 skipped as malformed/degenerate).
+
+################################################################################
+# C1 — Loading RM backbone as AutoModelForSequenceClassification
+################################################################################
+RM_BACKBONE_NAME: C:\Users\USER\Desktop\DVLM_PA2\local_models\Llama-3.2-1B-Instruct
+[transformers] `torch_dtype` is deprecated! Use `dtype` instead!
+Loading weights: 100%|█████████████████████████████████████████████| 146/146 [00:01<00:00, 82.07it/s]
+[transformers] LlamaForSequenceClassification LOAD REPORT from: C:\Users\USER\Desktop\DVLM_PA2\local_models\Llama-3.2-1B-Instruct
+Key          | Status  |
+-------------+---------+-
+score.weight | MISSING |
+
+Notes:
+- MISSING:      those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
+
+================================================================================
+Trainable parameter summary
+================================================================================
+Total params    : 750,131,200
+Trainable params: 856,064 (0.1141%)
+LoRA trainable params : 851,968
+Score trainable params: 4,096
+Other trainable params: 0
+[OK] Only LoRA + scalar score head are trainable.
+After RM load: GPU memory allocated=1484.5 MB | reserved=2024.0 MB | peak=1982.1 MB
+
+Training setup:
+Batches per epoch: 6000
+Optimizer steps: 375
+Warmup steps: 11
+
+================================================================================
+Epoch 1/1
+================================================================================
+Training C1 RM:   0%|                                                       | 0/6000 [00:00<?, ?it/s]C:\Users\USER\Desktop\DVLM_PA2\env\Lib\site-packages\torch\_dynamo\eval_frame.py:632: UserWarning: torch.utils.checkpoint: the use_reentrant parameter should be passed explicitly. In version 2.5 we will raise an exception if use_reentrant is not passed. use_reentrant=False is recommended, but if you need to preserve the current default behavior, you can pass use_reentrant=True. Refer to docs for more details on the differences between the two variants.
+  return fn(*args, **kwargs)
+Training C1 RM:   4%|▏   | 214/6000 [11:33<4:37:37,  2.88s/it, loss=1.1529, Training C1 RM:   4%| | 214/6000 [11:37<4:37:37,  2.88s/it, loss=1.1711, ac TraiTraining C1 RM: 100%|██████████████████████████████████████████████████████████| 6000/6000 [5:32:24<00:00,  3.32s/it, loss=0.7232, acc=0.700, margin=0.429]
+Train metrics: {
+  "loss": 0.7855817015334421,
+  "ranking_loss": 0.7818743335405985,
+  "reg_loss": 3.707367446402146,
+  "acc": 0.6565,
+  "reward_margin": 0.42692583265155554,
+  "chosen_reward": -0.16540528924266498,
+  "rejected_reward": -0.5923311225622893
+}
+After epoch: GPU memory allocated=1507.2 MB | reserved=2092.0 MB | peak=1982.1 MB
+
+################################################################################
+# Evaluation
+################################################################################
+Evaluating C1 RM: 100%|██████████████████████████████████████████████████████████████████████████████████████████████████| 500/500 [09:08<00:00,  1.10s/it]
+Eval metrics: {
+  "preference_accuracy": 0.682,
+  "n_eval": 500,
+  "mean_chosen_reward": 0.1480227167606354,
+  "mean_rejected_reward": -0.342839054942131,
+  "mean_margin": 0.4908617697954178
+}
+[OK] Preference accuracy >= 60%
+[OK] Saved histogram plot: checkpoints\c1_reward_model\reward_histograms.png
+[OK] Saved frozen RM checkpoint/tokenizer/metrics to: checkpoints\c1_reward_model
+[OK] Saved loading example: checkpoints\c1_reward_model\load_c1_rm_example.py
+
+################################################################################
+# TASK C1 COMPLETE
+################################################################################
